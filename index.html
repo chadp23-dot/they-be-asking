@@ -775,6 +775,7 @@
       _template: "table"
     };
 
+    var heldBook = sendBackupCopy("They Be Asking", {Name:data.name, Contact:data.contact, Event:data.event, When:data.when});
     fetch("https://formsubmit.co/ajax/chadp23@gmail.com", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -794,9 +795,17 @@
       }
     })
     .catch(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Book Your Free Style Call";
-      error.hidden = false;
+      heldBook.then(function(ok){
+        if (ok) {
+          form.hidden = true;
+          success.hidden = false;
+          success.scrollIntoView({ block: "center" });
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Book Your Free Style Call";
+          error.hidden = false;
+        }
+      });
     });
   });
 })();
@@ -1084,6 +1093,7 @@
       _subject: "Blue Cap pre-order, They Be Asking",
       _template: "table"
     };
+    var heldCap = sendBackupCopy("They Be Asking", {Name:data.name, Contact:data.contact, Item:data.item, Quantity:data.quantity, Total:data.total, Note:data.note});
     fetch("https://formsubmit.co/ajax/chadp23@gmail.com", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -1098,12 +1108,55 @@
       } else { throw new Error("not accepted"); }
     })
     .catch(function () {
-      submitBtn.disabled = false;
-      updateTotal();
-      error.hidden = false;
+      heldCap.then(function(ok){
+        if (ok) {
+          form.hidden = true;
+          success.hidden = false;
+          success.scrollIntoView({ block: "center" });
+        } else {
+          submitBtn.disabled = false;
+          updateTotal();
+          error.hidden = false;
+        }
+      });
     });
   });
 })();
 </script>
+
+<script>
+/* Lead delivery: email copy plus a held backup copy, so a request is
+   never lost if one path has an off day. */
+function sendLeadCopy(site, subject, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  var held = fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+  var payload = {};
+  Object.keys(fields).forEach(function(k){ payload[k] = fields[k]; });
+  payload._subject = subject; payload._template = "table"; payload._captcha = "false";
+  var mailed = fetch("https://formsubmit.co/ajax/chadp23@gmail.com", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(payload)}).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  return Promise.all([held, mailed]).then(function(r){ return r[0] || r[1]; });
+}
+function sendBackupCopy(site, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  return fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+}
+</script>
+
+<style>/* audit-dec8-clearance: keep words clear of the fixed side tabs */
+@media (max-width:900px){
+  section{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .hero{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .wrap{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+</style>
+<style>/* audit-dec8-desk */@media (min-width:901px){.hero-lockup{padding-left:54px!important;padding-right:54px!important}}</style>
 </body>
 </html>
